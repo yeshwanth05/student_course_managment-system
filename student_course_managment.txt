@@ -1,0 +1,303 @@
+#FILE 1 MAIN FUNCTION
+
+
+
+
+public class Main {
+    public static void main(String[] args) {
+        StudentManagementSystem sms = new StudentManagementSystem();
+        sms.run();
+    }
+}
+
+
+#FILE 2 STUDENT_MANAGEMENT_sYSTEM
+
+
+import java.util.*;
+
+public class StudentManagementSystem {
+    private ArrayList<Student> students = new ArrayList<>();
+    private ArrayList<Course> courses = new ArrayList<>();
+    private Admin admin;
+
+    public StudentManagementSystem() {
+        admin = new Admin("admin", "admin123"); // Default admin login
+        courses.add(new Course("C101", "Mathematics"));
+        courses.add(new Course("C102", "Computer Science"));
+    }
+
+    public void run() {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("~~~ Student Course Management System ~~~");
+            System.out.println("1. Admin Login");
+            System.out.println("2. Student Login");
+            System.out.println("3. Exit");
+            System.out.print("Choose option: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            switch (choice) {
+                case 1:
+                    adminLogin(sc);
+                    break;
+                case 2:
+                    studentLogin(sc);
+                    break;
+                case 3:
+                    System.out.println("Exiting...");
+                    return;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    private void adminLogin(Scanner sc) {
+        System.out.print("Enter admin ID: ");
+        String id = sc.nextLine();
+        System.out.print("Enter admin password: ");
+        String pw = sc.nextLine();
+        if (admin.login(id, pw)) {
+            System.out.println("Admin login successful!");
+            adminMenu(sc);
+        } else {
+            System.out.println("Login failed.");
+        }
+    }
+
+    private void adminMenu(Scanner sc) {
+        while (true) {
+            System.out.println("\n--- Admin Menu ---");
+            System.out.println("1. Add Student");
+            System.out.println("2. Register Student to Course");
+            System.out.println("3. View All Students");
+            System.out.println("4. Add Course");
+            System.out.println("5. Logout");
+            System.out.print("Enter choice: ");
+            int ch = sc.nextInt();
+            sc.nextLine();
+            switch(ch) {
+                case 1:
+                    admin.addStudent(students, sc);
+                    break;
+                case 2:
+                    admin.registerStudentToCourse(students, courses, sc);
+                    break;
+                case 3:
+                    admin.viewAllStudents(students);
+                    break;
+                case 4:
+                    admin.addCourse(courses, sc);
+                    break;
+                case 5:
+                    return;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    private void studentLogin(Scanner sc) {
+        System.out.print("Enter student ID: ");
+        String sid = sc.nextLine();
+        System.out.print("Enter student password: ");
+        String pw = sc.nextLine();
+        Student stud = null;
+        for (Student s : students) {
+            if (s.id.equals(sid) && s.password.equals(pw)) {
+                stud = s;
+                break;
+            }
+        }
+        if (stud != null) {
+            System.out.println("Student login successful!");
+            studentMenu(sc, stud);
+        } else {
+            System.out.println("Login failed.");
+        }
+    }
+
+    private void studentMenu(Scanner sc, Student stud) {
+        while (true) {
+            System.out.println("\n--- Student Menu ---");
+            System.out.println("1. View Details");
+            System.out.println("2. Update Details");
+            System.out.println("3. View Courses");
+            System.out.println("4. Enroll in Course");
+            System.out.println("5. Logout");
+            System.out.print("Enter choice: ");
+            int ch = sc.nextInt();
+            sc.nextLine();
+            switch(ch) {
+                case 1:
+                    stud.display();
+                    break;
+                case 2:
+                    stud.updateDetails(sc);
+                    break;
+                case 3:
+                    stud.viewCourses();
+                    break;
+                case 4:
+                    stud.enrollInCourse(courses, sc);
+                    break;
+                case 5:
+                    return;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
+
+
+#FILE3  ADMIN
+
+
+
+
+import java.util.*;
+
+public class Admin {
+    private String id;
+    private String password;
+
+    public Admin(String id, String password) {
+        this.id = id;
+        this.password = password;
+    }
+
+    public boolean login(String id, String password) {
+        return this.id.equals(id) && this.password.equals(password);
+    }
+
+    public void addStudent(ArrayList<Student> students, Scanner sc) {
+        System.out.print("Enter student name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter age: ");
+        int age = sc.nextInt(); sc.nextLine();
+        System.out.print("Enter email: ");
+        String email = sc.nextLine();
+        System.out.print("Enter gender: ");
+        String gender = sc.nextLine();
+        System.out.print("Set student ID: ");
+        String stid = sc.nextLine();
+        System.out.print("Set student password: ");
+        String pw = sc.nextLine();
+        students.add(new Student(name, age, email, gender, stid, pw));
+        System.out.println("Student added and login created!");
+    }
+
+    public void registerStudentToCourse(ArrayList<Student> students, ArrayList<Course> courses, Scanner sc) {
+        System.out.print("Enter student ID: ");
+        String id = sc.nextLine();
+        Student s = null;
+        for (Student stud : students) {
+            if (stud.id.equals(id)) s = stud;
+        }
+        if (s == null) { System.out.println("Student not found!"); return; }
+        System.out.print("Enter course code: ");
+        String code = sc.nextLine();
+        Course c = null;
+        for (Course course : courses) {
+            if (course.code.equals(code)) c = course;
+        }
+        if (c == null) { System.out.println("Course not found!"); return; }
+        s.courses.add(c);
+        System.out.println("Student registered to course.");
+    }
+
+    public void viewAllStudents(ArrayList<Student> students) {
+        for (Student s : students) s.display();
+    }
+
+    public void addCourse(ArrayList<Course> courses, Scanner sc) {
+        System.out.print("Enter new course code: ");
+        String code = sc.nextLine();
+        System.out.print("Enter course name: ");
+        String name = sc.nextLine();
+        courses.add(new Course(code, name));
+        System.out.println("Course added.");
+    }
+}
+
+
+
+
+#FILE 4 STUDENT
+
+
+
+
+import java.util.*;
+
+public class Student {
+    String name, email, gender, id, password;
+    int age;
+    ArrayList<Course> courses = new ArrayList<>();
+
+    public Student(String name, int age, String email, String gender, String id, String password) {
+        this.name = name;
+        this.age = age;
+        this.email = email;
+        this.gender = gender;
+        this.id = id;
+        this.password = password;
+    }
+
+    public void display() {
+        System.out.println("ID: " + id + ", Name: " + name + ", Age: " + age + ", Gender: " + gender + ", Email: " + email);
+    }
+
+    public void updateDetails(Scanner sc) {
+        System.out.print("Update name: "); name = sc.nextLine();
+        System.out.print("Update age: "); age = sc.nextInt(); sc.nextLine();
+        System.out.print("Update email: "); email = sc.nextLine();
+        System.out.print("Update gender: "); gender = sc.nextLine();
+        System.out.println("Details updated!");
+    }
+
+    public void viewCourses() {
+        if (courses.isEmpty()) {
+            System.out.println("No courses enrolled.");
+        } else {
+            for (Course c : courses) System.out.println("Enrolled: " + c.code + " - " + c.name);
+        }
+    }
+
+    public void enrollInCourse(ArrayList<Course> coursesList, Scanner sc) {
+        System.out.print("Enter course code to enroll: ");
+        String code = sc.nextLine();
+        for (Course c : coursesList) {
+            if (c.code.equals(code)) {
+                if (!courses.contains(c)) {
+                    courses.add(c);
+                    System.out.println("Enrolled in " + c.name);
+                } else {
+                    System.out.println("Already enrolled!");
+                }
+                return;
+            }
+        }
+        System.out.println("Course not found!");
+    }
+}
+
+
+
+#FILE 5 COURSE
+
+
+
+
+
+
+public class Course {
+    String code, name;
+
+    public Course(String code, String name) {
+        this.code = code;
+        this.name = name;
+    }
+}
